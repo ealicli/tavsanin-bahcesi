@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Tavşanın Bahçesi</title>
+<meta name="description" content="5. sınıf Fen Bilimleri için oyunlaştırılmış çalışma uygulaması: görevleri bitir, tavşanı büyüt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Fikir: üstte bahçe, altta toprağın içi. Arayüz toprağın kesitinde yaşar. */
+:root{color-scheme:light;--soil:#54280f;--deep:#3b1a08;--cream:#fff5e0;--ink:#38190a;--mute:#7a5238;--car:#ff8420;--leaf:#2f9446;--sun:#ffd23f;--pink:#ff5c93;--line:#ecd5b0;--head:Grandstander,"Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--soil)}
+body{color:var(--cream);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.h{font-family:var(--head);line-height:1.15;margin:0}
+p{margin:0}
+button{font-weight:800;font-size:17px;min-height:48px;border:0;border-radius:16px;padding:10px 16px;background:var(--cream);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #0004;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.go{background:var(--car)}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#sahne{position:relative;height:clamp(300px,52vh,480px);overflow:hidden;background:#7fd3f3}
+#sahne svg.dunya{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0 0 auto;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#hud>div{background:#38190ae0;color:var(--cream);border-radius:16px;padding:7px 12px}
+#hud .h{font-weight:800;font-size:18px}
+#boy{height:10px;width:min(38vw,180px);background:#0006;border-radius:9px;overflow:hidden;margin-top:4px}
+#boy i{display:block;height:100%;background:var(--car);border-radius:9px;transition:width .6s}
+#hud small{font-size:13px;font-weight:700}
+#nese{display:flex;gap:3px;margin-top:3px}
+#balon{position:absolute;max-width:min(230px,58vw);background:#fff;color:var(--ink);font-weight:800;font-size:15px;line-height:1.3;padding:9px 13px;border-radius:16px;transform:translate(-50%,-100%);box-shadow:0 3px 0 #0003}
+#balon::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+#balon.nara{background:var(--sun);font:800 25px var(--head)}
+.goz{animation:kirp 4.6s infinite}@keyframes kirp{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+.goz,.kulak{transform-box:fill-box;transform-origin:center}
+.kulak{transform-origin:50% 100%;animation:kul 5.3s infinite}@keyframes kul{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-7deg)}96%{transform:rotate(5deg)}}
+.olgun{transform-box:fill-box;transform-origin:50% 60%;animation:sal 1.5s ease-in-out infinite;cursor:pointer}@keyframes sal{50%{transform:rotate(5deg) translateY(-3px)}}
+#eylem{background:var(--deep)}
+#eylem .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-block:12px}
+#eylem button{padding:8px 4px;font-size:15px;display:grid;justify-items:center;gap:2px;align-content:center;min-height:68px}
+#eylem svg{width:30px;height:30px}
+#eylem .hazir{background:var(--sun)}#eylem .hazir svg{animation:hop 1.2s infinite}@keyframes hop{50%{transform:translateY(-4px)}}
+@media(min-width:700px){#eylem button{font-size:17px}}
+</style>
+<main id="ev">
+<section id="sahne" aria-label="Bahçe">
+  <svg class="dunya" id="dunya" preserveAspectRatio="none" role="img" aria-label="Tavşan, topu ve havuç tarlası"></svg>
+  <div id="hud"><div><span class="h" id="tad"></span> <small id="evre"></small><div id="boy"><i></i></div><small id="boyt"></small></div><div><small>Neşe</small><div id="nese"></div></div></div>
+  <div id="balon" hidden role="status"></div>
+</section>
+<section id="eylem"><div class="wrap">
+  <button id="bHavuc"></button><button id="bTop"></button><button id="bOt"></button><button id="bNara"></button>
+</div></section>
+
+<style>
+#sek{display:flex;gap:6px;padding-block:16px 12px}
+#sek button{flex:1;background:none;color:var(--cream);box-shadow:none;padding:8px 2px;font-size:17px;border-radius:14px}
+#sek button[aria-selected=true]{background:var(--cream);color:var(--ink)}
+.kart{background:var(--cream);color:var(--ink);border-radius:22px;padding:16px;margin-bottom:14px}
+.kart h2{font-size:25px;margin-bottom:4px}.kart h3{font-size:19px}
+.kart p{color:var(--mute);font-weight:700;font-size:16px}
+.gorev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;margin-top:10px;box-shadow:0 3px 0 var(--line);min-height:64px}
+.gorev svg{flex:none;width:38px;height:38px}.gorev span{flex:1}
+.gorev small{display:block;font:700 14px/1.3 Nunito,sans-serif;color:var(--mute)}
+.gorev.ok{background:#dff3d3;box-shadow:none}
+.konu{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:12px;margin-top:10px}
+.konu>svg{width:64px;height:64px}
+.adim{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.adim button{font-size:15px;padding:6px 2px;min-height:44px;border-radius:12px;background:var(--line);box-shadow:none}
+.adim .ok{background:#bfe6ad}
+.iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.raf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.raf button{background:#fff;padding:5px;aspect-ratio:1;box-shadow:0 3px 0 var(--line)}
+.raf button[aria-pressed=true]{background:var(--sun)}
+.raf svg{width:100%;height:100%;display:block}
+.satir{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+input,textarea{font:700 17px/1.45 Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
+.satir input{flex:1;min-width:150px}
+.cip{font-size:15px;min-height:44px;background:var(--line);box-shadow:none;padding:8px 13px}
+.cip[aria-pressed=true]{background:var(--car)}
+.bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf)}
+.vs{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:15px;font-weight:700;margin-top:9px}
+details{margin-top:12px;font-weight:700}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:800 18px var(--head)}
+.cvp{border-top:2px solid var(--line);padding-block:9px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<div class="wrap"><nav id="sek" role="tablist">
+<button role="tab" data-s="bugun">Bugün</button><button role="tab" data-s="konu">Konular</button><button role="tab" data-s="dolap">Dolap</button><button role="tab" data-s="veli">Veli</button></nav>
+<div id="pano"></div></div>
+</main>
+
+<style>
+#is{position:fixed;inset:0;z-index:5;background:var(--soil);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#is .wrap{max-width:680px;padding-bottom:40px}
+#ust{position:sticky;top:0;background:var(--soil);z-index:2;display:flex;gap:12px;align-items:center;padding-block:12px}
+#ust button{padding:8px 14px;min-height:44px;font-size:16px}
+#ust .bar{flex:1;background:#0005}#ust .bar i{background:var(--sun);transition:width .3s}
+#damla{font:800 19px var(--head);display:flex;align-items:center;gap:5px}#damla svg{width:22px}
+#is h1{font-size:clamp(23px,6vw,32px)}
+.fig{display:block;width:100%;max-height:270px;margin:0 auto 12px}
+.soru{background:var(--cream);color:var(--ink);border-radius:24px;padding:20px 18px}
+.soru>.h{font-weight:800;font-size:clamp(20px,5.2vw,25px);line-height:1.3;margin-bottom:14px}
+.metin{font-size:19px;font-weight:700;color:#5a3520}
+.sec{display:grid;gap:10px;margin-top:14px}
+.sec button{text-align:left;font:700 17px/1.35 Nunito,sans-serif;background:#fff;box-shadow:0 3px 0 var(--line);min-height:54px}
+.sec button:disabled{opacity:1}
+.sec .d,.kutu .d{background:#b9e6a4!important}.sec .y,.kutu .y{background:#ffc3b5!important}
+.aci{margin-top:14px;padding:13px 15px;border-radius:16px;background:#ffe9a8;font-weight:700}
+.aci b{font-family:var(--head)}
+.alt{margin-top:16px;width:100%}
+.kutu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.kutu.uc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kutu button{min-height:88px;background:#c4793b;color:#fff;background:#8c4a1c;padding:8px 4px;border-radius:12px 12px 26px 26px;border-top:8px solid #c98343}
+.kutu .d,.kutu .y{color:var(--ink)}
+.parca{font:800 clamp(21px,6vw,28px)/1.25 var(--head);text-align:center;background:#fff;border-radius:18px;padding:26px 14px;min-height:112px;display:grid;place-items:center}
+.sirala{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sirala button{display:grid;justify-items:center;align-content:center;gap:4px;font-size:16px;background:#fff;box-shadow:0 3px 0 var(--line);min-height:60px}
+.sirala svg{width:48px}.sirala .d{background:#b9e6a4;opacity:1}
+.titre{animation:tit .35s}@keyframes tit{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.tik{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:2px solid var(--line);font-weight:700;cursor:pointer}
+.tik input{flex:none;width:26px;height:26px;accent-color:var(--leaf);margin:0}
+.odul{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.odul div{background:#fff;border-radius:16px;padding:10px 14px;font:800 17px var(--head);display:grid;justify-items:center;gap:4px}.odul svg{width:44px;height:44px}
+</style>
+<section id="is" hidden aria-live="polite"><div class="wrap">
+<div id="ust"><button id="cik">Bahçe</button><div class="bar"><i id="ilr"></i></div><div id="damla"></div></div><div id="alan"></div></div></section>
+
+<style>
+#giris{position:fixed;inset:0;z-index:9;background:linear-gradient(#46bdf0,#c5f0fb 55%,#6cc94f 55%,#46a83c);display:grid;place-items:center;padding:16px;overflow-y:auto}
+#giris .kart{width:min(420px,100%);padding:24px 20px}
+#giris h1{font-size:34px;margin-bottom:6px}#giris form{display:grid;gap:10px;margin-top:16px}
+.oy{display:flex;gap:8px;margin-top:10px}.oy .go{flex:1;font-size:20px;min-height:56px;overflow-wrap:anywhere}
+#duzen{background:none;box-shadow:none;font-size:15px;margin-top:8px;text-decoration:underline}
+.oyuncu{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:4px 0 28px;font-weight:700}
+</style>
+<section id="giris"><div class="kart"><h1>Tavşanın Bahçesi</h1><p>Kim oynuyor?</p><div id="liste"></div><button id="duzen" hidden></button>
+<form id="yeni"><label for="oad">Yeni oyuncu</label><input id="oad" maxlength="16" placeholder="Takma adın" autocomplete="off"><button class="go">Bahçeye gir</button></form>
+<p style="margin-top:14px;font-size:15px">Soyadını yazma. İlerlemen yalnızca bu cihazda, bu tarayıcıda saklanır.</p></div></section>
+
+<script src="konular.js"></script>
+<script src="giris.js"></script>
+</body></html>
